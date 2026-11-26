@@ -1,7 +1,6 @@
 import type { Request, Response } from 'express'
 import { loginValidation, userValidation } from '../validators/user.validator.ts'
 import userModel from '../model/user.model.ts'
-import z from 'zod'
 import { hashPassword, verifyHashPassword } from '../services/hashPassword.services.ts'
 import { createToken } from '../services/tokenServices.ts'
 
@@ -12,7 +11,7 @@ export async function registerUser(request: Request, response: Response): Promis
         if (error || !success) {
             return response.status(404).json({
                 message: 'data did not give properly',
-                error: z.flattenError(error)
+                error: error.message
             })
         }
 
@@ -53,7 +52,7 @@ export async function userLogin(request: Request, response: Response): Promise<R
         if (error || !success) {
             return response.status(400).json({
                 message: 'data is not given properly',
-                error: z.flattenError(error)
+                error: error.message
             })
         }
 
