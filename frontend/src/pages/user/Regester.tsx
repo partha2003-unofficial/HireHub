@@ -23,7 +23,7 @@ export default function Register() {
                         <select
                             name="role"
                             defaultValue="CANDIDATE"
-                            className="w-full cursor-pointer appearance-none rounded-lg border-2 border-indigo-500/60 bg-zinc-900 px-4 py-3 pr-10 font-medium text-white shadow-lg shadow-indigo-500/10 transition-all duration-200 hover:border-indigo-400 hover:bg-zinc-800 focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/30"
+                            className="w-full cursor-pointer rounded-lg border-2 border-indigo-500/60 bg-zinc-900 px-4 py-3 pr-10 font-medium text-white shadow-lg shadow-indigo-500/10 transition-all duration-200 hover:border-indigo-400 hover:bg-zinc-800 focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/30"
                         >
                             <option value="CANDIDATE" className="bg-zinc-900 text-white">
                                 CANDIDATE
@@ -34,7 +34,7 @@ export default function Register() {
                         </select>
                     </div>
 
-                    <button type="submit"><Button className="w-full">Sign up</Button></button>
+                    <Button className="w-full" type="submit">Sign up</Button>
                 </form>
                 <p className="text-center text-sm text-zinc-500">Have an account? <Link to="/login" className="text-emerald-500">Login</Link></p>
             </Card>
