@@ -1,11 +1,15 @@
 import type { ReactNode, InputHTMLAttributes } from "react";
 
 export const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-    <div className={`rounded-xl border border-zinc-800 bg-zinc-900 p-5 ${className}`}>{children}</div>
+    <div className={`rounded-xl border border-zinc-800 bg-zinc-900 p-5 ${className}`}>
+        {children}
+    </div>
 );
 export const PageTitle = ({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) => (
     <div className="mb-6 flex items-end justify-between">
-        <div><h1 className="text-2xl font-semibold text-white">{title}</h1>{sub && <p className="text-sm text-zinc-400">{sub}</p>}</div>
+        <div><h1 className="text-2xl font-semibold text-white">{title}</h1>
+            {sub && <p className="text-sm text-zinc-400">{sub}</p>}
+        </div>
         {action}
     </div>
 );
@@ -17,7 +21,9 @@ export const Input = ({ label, ...p }: { label: string } & InputHTMLAttributes<H
 );
 export const Button = ({ children, variant = "primary", className = "" }: { children: ReactNode; variant?: "primary" | "ghost" | "danger"; className?: string }) => {
     const v = { primary: "bg-emerald-600 hover:bg-emerald-500 text-white", ghost: "border border-zinc-700 hover:bg-zinc-800", danger: "bg-red-600/90 hover:bg-red-500 text-white" }[variant];
-    return <button type="button" className={`rounded-lg px-4 py-2 text-sm font-medium transition ${v} ${className}`}>{children}</button>;
+    return <button type="button" className={`rounded-lg px-4 py-2 text-sm font-medium transition ${v} ${className}`}>
+        {children}
+    </button>;
 };
 const colors: Record<string, string> = {
     Applied: "bg-blue-500/15 text-blue-400", Reviewed: "bg-amber-500/15 text-amber-400",
@@ -26,11 +32,17 @@ const colors: Record<string, string> = {
     Open: "bg-emerald-500/15 text-emerald-400", Closed: "bg-zinc-500/15 text-zinc-400",
 };
 export const Badge = ({ text }: { text: string }) => (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[text] ?? colors.Closed}`}>{text}</span>
+    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[text] ?? colors.Closed}`}>
+        {text}
+    </span>
 );
 export const JobCard = ({ title = "Frontend Developer", company = "Acme Inc", meta = "Remote · Full-time · ₹8–12 LPA", action }: { title?: string; company?: string; meta?: string; action?: ReactNode }) => (
     <Card className="flex items-center justify-between">
-        <div><h3 className="font-medium text-white">{title}</h3><p className="text-sm text-zinc-400">{company}</p><p className="mt-1 text-xs text-zinc-500">{meta}</p></div>
+        <div>
+            <h3 className="font-medium text-white">{title}</h3>
+            <p className="text-sm text-zinc-400">{company}</p>
+            <p className="mt-1 text-xs text-zinc-500">{meta}</p>
+        </div>
         {action}
     </Card>
 );

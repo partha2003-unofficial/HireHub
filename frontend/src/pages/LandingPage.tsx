@@ -4,11 +4,11 @@ import { Link } from "react-router";
 
 const features = [
     ["Smart job search", "Filter by keyword, location, job type and salary to find the right role fast.", 'ri-search-fill'],
-    ["Application tracking", "Follow every application from Applied to Hired in one place.","ri-route-line"],
-    ["Saved jobs", "Bookmark roles you like and come back to them later.","ri-heart-add-fill"],
-    ["Email notifications", "Get confirmations and status updates straight to your inbox.","ri-mail-unread-fill"],
-    ["Company profiles", "Employers showcase their company and attract better candidates.","ri-building-fill"],
-    ["Status pipeline", "Move applicants through review, shortlist and hire with a clear flow.","ri-list-view"],
+    ["Application tracking", "Follow every application from Applied to Hired in one place.", "ri-route-line"],
+    ["Saved jobs", "Bookmark roles you like and come back to them later.", "ri-heart-add-fill"],
+    ["Email notifications", "Get confirmations and status updates straight to your inbox.", "ri-mail-unread-fill"],
+    ["Company profiles", "Employers showcase their company and attract better candidates.", "ri-building-fill"],
+    ["Status pipeline", "Move applicants through review, shortlist and hire with a clear flow.", "ri-list-view"],
 ];
 
 const employerSteps = ["Create your company profile", "Post and manage jobs", "Review applicants", "Update status and hire"];

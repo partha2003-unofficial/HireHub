@@ -1,8 +1,10 @@
-import z from 'zod';
+import { z } from 'zod';
+import envConfig from 'dotenv'
+envConfig.config()
 
 const envValidation = z.object({
     MONGODB_URL: z.string(),
-    APPLICATION_PORT: z.number(),
+    APPLICATION_PORT: z.string(),
     JWT_SECRET: z.string()
 })
 
