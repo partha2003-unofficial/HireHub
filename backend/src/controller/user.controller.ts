@@ -63,6 +63,12 @@ export async function userLogin(request: Request, response: Response): Promise<R
             })
         }
 
+        if (user.isActive === true) {
+            return response.status(400).json({
+                message: 'user is already loggedin'
+            })
+        }
+
         const compareHashPassword = await verifyHashPassword(user?.password, password);
         if (compareHashPassword == false) {
             return response.status(404).json({
