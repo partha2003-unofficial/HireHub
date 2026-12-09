@@ -19,18 +19,21 @@ export const Input = ({ label, ...p }: { label: string } & InputHTMLAttributes<H
         <input {...p} className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white outline-none focus:border-emerald-500" />
     </label>
 );
-export const Button = ({ children, variant = "primary", className = "", type }:
+export const Button = ({ children, variant = "primary", className = "", type, disabled }:
     {
         children: ReactNode;
         variant?: "primary" | "ghost" | "danger";
         className?: string;
-        type?: "submit" | "reset" | "button"
+        type?: "submit" | "reset" | "button";
+        disabled: boolean
     }) => {
     const v = { primary: "bg-emerald-600 hover:bg-emerald-500 text-white", ghost: "border border-zinc-700 hover:bg-zinc-800", danger: "bg-red-600/90 hover:bg-red-500 text-white" }[variant];
 
     return <button
         type={type}
-        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${v} ${className}`}>
+        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${v} ${className}`}
+        disabled = {disabled}
+        >
         {children}
     </button>;
 };

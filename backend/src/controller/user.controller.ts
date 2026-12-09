@@ -10,14 +10,13 @@ export async function registerUser(request: Request, response: Response): Promis
         const { data, success, error } = userValidation.safeParse(request.body)
         if (error || !success) {
             return response.status(404).json({
-                message: 'data did not give properly',
-                error: error.message
+                message: 'data did not give properly'
             })
         }
 
         const { fullName, email, password } = data
 
-        const isExstingUserPresent = await userModel.findOne({ email: email ?? null })
+        const isExstingUserPresent = await userModel.findOne({ email: email })
         if (isExstingUserPresent !== null) {
             return response.status(409).json({
                 message: 'user is already present'
@@ -51,17 +50,16 @@ export async function userLogin(request: Request, response: Response): Promise<R
         const { data, error, success } = loginValidation.safeParse(request.body)
         if (error || !success) {
             return response.status(400).json({
-                message: 'data is not given properly',
-                error: error.message
+                message: 'please enter the email and password properly'
             })
         }
 
         const { email, password } = data;
 
-        const user = await userModel.findOne({ email })
+        const user = await userModel.findOne({ email }).select('+password')
         if (!user) {
             return response.status(404).json({
-                message: 'user in not found !'
+                message: 'this user is not present in our application!'
             })
         }
 
@@ -75,12 +73,21 @@ export async function userLogin(request: Request, response: Response): Promise<R
         const token = createToken(user)
         response.cookie("user_Authentication_token", token);
 
-        user.isActive = user.isVarified = true; //chained assignment
+        user.isActive = user.isVarified = true //chained assignment
         await user.save();
 
+        const { password: _password, ...safeUser } = user.toObject()// deleting the password before sending the data 
+        /*
+          in the upper part thare is an intaresting part :
+          to delete the password before sending the user in the fontend i first destracture the user 
+          stape 1: conver the user into js object because A Mongoose document is a special class instance with extra methods and internal state.
+          stape 2: password: _password takes the password property out of the object and puts it in a new variable named _password (the password: part is a rename).
+                   ...safeUser collects all the remaining properties into a new object called safeUser.
+         */
+
         return response.status(200).json({
-            message: "user is validate",
-            token: token
+            message: 'user loggedin successfully',
+            user: safeUser
         })
     } catch (error) {
         return response.status(500).json({
@@ -110,7 +117,7 @@ export async function logoutUser(request: Request, response: Response) {
         /*execution*/
         user.isActive = false;
         await user.save();
-        
+
         return response.status(200).json({
             message: 'user is logout successfully',
             token: deleteToken
@@ -137,6 +144,7 @@ export async function getUser(request: Request, response: Response) {
         }
 
         return response.status(200).json({
+            message: "fatch user successfully",
             user: user
         })
 

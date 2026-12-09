@@ -5,17 +5,21 @@ import companyRouter from './routes/company.route.ts';
 import { authenticaitonUser } from './middleware/auth.middleware.ts';
 import jobRouter from './routes/job.route.ts';
 import candidateRouter from './routes/candidate.route.ts';
-import { accessControlMiddleware } from './middleware/accessControl.middleware.ts';
 import applicationRoute from './routes/application.route.ts';
 import { env } from "./validators/env.validation.ts";
+import cors from 'cors'
 
 const application = express();
 
 connectWithDatabase(env.MONGODB_URL)
 
+application.use(cors({
+    origin: 'http://localhost:3000',
+    credentials: true
+}))
+
 application.use(express.urlencoded({ extended: true }));
 application.use(express.json())
-application.use(accessControlMiddleware)
 
 application.use('/api/v1/user', userRouter)
 application.use('/api/v1/company', authenticaitonUser, companyRouter)

@@ -3,13 +3,18 @@ import { create } from "zustand"
 type Role = "EMPLOYER" | "CANDIDATE"
 
 export type User = {
+    _id: string;
     fullName: {
-        firstName: string,
-        lastName?: string
-    },
-    email: string,
-    role: Role | "GUEST"
-}
+        firstName: string;
+        lastName?: string;
+    };
+    email: string;
+    role: Role | "GUEST";
+    isActive: boolean;
+    isVarified: boolean;
+    createdAt: string;
+    updatedAt: string;
+};
 
 type AuthSore = {
     user: User | null,
