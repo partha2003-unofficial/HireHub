@@ -1,11 +1,28 @@
 import { Button, Card, Input } from "@/components/Ui.component";
+import { useSignup } from "@/hooks/useAuth.hook";
 import { Link } from "react-router";
 
 
 export default function Register() {
+    const signup = useSignup()
 
     function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+
         e.preventDefault();
+        const formdata = new FormData(e.currentTarget)
+        const data = Object.fromEntries(formdata.entries())
+
+        const cardStracture = {
+            fullName: {
+                firstName: data.firstName,
+                lastName: (data.lastName ?? '') || undefined
+            },
+            email: data.email,
+            password: data.password,
+            role: data.role
+        }
+
+        signup.mutate(cardStracture)
     }
 
     return (

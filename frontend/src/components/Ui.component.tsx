@@ -25,7 +25,7 @@ export const Button = ({ children, variant = "primary", className = "", type, di
         variant?: "primary" | "ghost" | "danger";
         className?: string;
         type?: "submit" | "reset" | "button";
-        disabled: boolean
+        disabled?: boolean
     }) => {
     const v = { primary: "bg-emerald-600 hover:bg-emerald-500 text-white", ghost: "border border-zinc-700 hover:bg-zinc-800", danger: "bg-red-600/90 hover:bg-red-500 text-white" }[variant];
 

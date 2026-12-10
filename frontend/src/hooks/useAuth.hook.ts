@@ -9,11 +9,12 @@ type AuthResponse = {
     user?: User
 }
 
-async function submitAuthfrom(url: string, from: FormData): Promise<AuthResponse> {
-    const { data } = await api.post<AuthResponse>(url, Object.fromEntries(from))
+async function submitAuthfrom(url: string, from: object): Promise<AuthResponse> {
+    const { data } = await api.post<AuthResponse>(url, from)
     return data;
 }
 
+//signin
 export function useSignin() {
     const usenavigate = useNavigate();
     const uselocation = useLocation();
@@ -22,12 +23,30 @@ export function useSignin() {
     const setUser = useAuthStore(state => state.setUser);
 
     return useMutation({
-        mutationFn: (data: FormData) => submitAuthfrom('/user/signin', data),
+        mutationFn: (data: FormData) => submitAuthfrom('/user/signin', Object.fromEntries(data)),
         onSuccess: ({ message, user }) => {
             setUser(user!);
             toast.success(message);
             usenavigate(destination, { replace: true })
         },
         onError: (error) => toast.error(error.message, { toastId: 'auth-error' })
+    })
+}
+
+//signup
+export function useSignup() {
+    const setUser = useAuthStore(state => state.setUser)
+    const usenavigate = useNavigate();
+    const uselocation = useLocation();
+    const destination = uselocation.state?.from ?? '/';
+
+    return useMutation({
+        mutationFn: (fromData: object) => submitAuthfrom('/user/signup', fromData),
+        onSuccess: ({ user, message }) => {
+            setUser(user!)
+            toast.success(message)
+            usenavigate(destination, { replace: true })
+        },
+        onError: (error) => toast.error(error.message)
     })
 }

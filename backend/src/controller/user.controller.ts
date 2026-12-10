@@ -19,7 +19,7 @@ export async function registerUser(request: Request, response: Response): Promis
         const isExstingUserPresent = await userModel.findOne({ email: email })
         if (isExstingUserPresent !== null) {
             return response.status(409).json({
-                message: 'user is already present'
+                message: 'you are already present 😒'
             })
         }
         const hashedPassword = hashPassword(password);
@@ -37,7 +37,7 @@ export async function registerUser(request: Request, response: Response): Promis
             })
         }
         return response.status(200).json({
-            message: 'user created successfully',
+            message: 'wellcome to HireHub🙋‍♂️',
             user: user
         })
     } catch (error) {
