@@ -63,11 +63,11 @@ export async function userLogin(request: Request, response: Response): Promise<R
             })
         }
 
-        if (user.isActive === true) {
-            return response.status(400).json({
-                message: 'user is already loggedin'
-            })
-        }
+        // if (user.isActive === true) {
+        //     return response.status(400).json({
+        //         message: 'user is already loggedin'
+        //     })
+        // }
 
         const compareHashPassword = await verifyHashPassword(user?.password, password);
         if (compareHashPassword == false) {
@@ -106,8 +106,8 @@ export async function logoutUser(request: Request, response: Response) {
 
     try {
         /*error handling*/
-        const deleteToken = response.removeHeader || response.clearCookie('user_Authentication_token') || null;
-        if (deleteToken == null) {
+        const deleteToken = response.clearCookie('user_Authentication_token');
+        if (!deleteToken) {
             return response.status(400).json({
                 message: 'token is not deleted'
             })
@@ -125,8 +125,7 @@ export async function logoutUser(request: Request, response: Response) {
         await user.save();
 
         return response.status(200).json({
-            message: 'user is logout successfully',
-            token: deleteToken
+            message: 'user is logout successfully'
         })
 
     } catch (error) {

@@ -50,3 +50,23 @@ export function useSignup() {
         onError: (error) => toast.error(error.message)
     })
 }
+
+//logout
+export function useLogout() {
+    const { setUser } = useAuthStore()
+    const useNavigation = useNavigate()
+
+    return useMutation({
+        mutationFn: async () => {
+            const { data } = await api.post('/user/logout')
+            console.log(data)
+            return data;
+        },
+        onSuccess: ({ message }) => {
+            setUser(null);
+            toast.success(message);
+            useNavigation("/", { replace: true })
+        },
+        onError: (error) => toast.error(error.message)
+    })
+}

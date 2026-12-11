@@ -9,7 +9,7 @@ export type User = {
         lastName?: string;
     };
     email: string;
-    role: Role | "GUEST";
+    role: Role
     isActive: boolean;
     isVarified: boolean;
     createdAt: string;

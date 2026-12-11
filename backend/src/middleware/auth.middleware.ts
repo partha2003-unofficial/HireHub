@@ -4,9 +4,7 @@ import userModel from "../model/user.model.ts";
 
 export async function authenticaitonUser(request: Request, response: Response, next: NextFunction) {
     try {
-        const token = request.headers.authorization?.split(' ')[1] ||
-            request.headers?.cookie || null
-
+        const token = request.headers?.cookie?.split('=')[1] || null
         if (!token) {
             return response.status(404).json({
                 message: "token is not founded !",
@@ -14,6 +12,7 @@ export async function authenticaitonUser(request: Request, response: Response, n
             })
         }
         const vaidateToken = verifyToken(token);
+
         const findUser = await userModel.findById(vaidateToken.id);
 
         if (findUser === null ||

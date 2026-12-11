@@ -1,3 +1,4 @@
+import { useLogout } from "@/hooks/useAuth.hook";
 import { useAuthStore } from "@/store/Auth.store";
 import { NavLink } from "react-router";
 
@@ -8,10 +9,8 @@ const links = {
 
 export default function Navbar() {
     const user = useAuthStore(state => state.user)
+    const userlogout = useLogout()
 
-    function logout() {
-
-    }
 
     return (
         <header className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur">
@@ -19,7 +18,7 @@ export default function Navbar() {
                 <span className="text-lg font-bold text-emerald-500">JobBoard</span>
                 <nav className="flex gap-1">
                     {
-                        user && user.role != 'GUEST' &&
+                        user &&
                         links[user?.role].map(([label, to]) => (
                             <NavLink
                                 key={to}
@@ -30,13 +29,12 @@ export default function Navbar() {
                             </NavLink>
                         ))
                     }
-                    {user?.role == 'GUEST' && <span>GUEST</span>}
-
-
                 </nav>
                 <div className="flex items-center gap-3 text-sm">
-                    <span className="rounded-full bg-zinc-800 px-3 py-1 capitalize">{user?.role}</span>
-                    <button onClick={() => logout} className="text-zinc-400 hover:text-white">Logout</button>
+                    <span className="rounded-full bg-zinc-800 px-3 py-1 capitalize">{user?.fullName.firstName}</span>
+                    <button onClick={() => userlogout.mutate()} className="text-zinc-400 hover:text-white" disabled={userlogout.isPending}>
+                        {userlogout.isPending ? "Logging out.." : "Logout"}
+                    </button>
                 </div>
             </div>
         </header>
