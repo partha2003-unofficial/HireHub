@@ -59,7 +59,6 @@ export function useLogout() {
     return useMutation({
         mutationFn: async () => {
             const { data } = await api.post('/user/logout')
-            console.log(data)
             return data;
         },
         onSuccess: ({ message }) => {

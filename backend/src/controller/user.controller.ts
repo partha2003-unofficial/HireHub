@@ -63,16 +63,16 @@ export async function userLogin(request: Request, response: Response): Promise<R
             })
         }
 
-        // if (user.isActive === true) {
-        //     return response.status(400).json({
-        //         message: 'user is already loggedin'
-        //     })
-        // }
+        if (user.isActive === true) {
+            return response.status(400).json({
+                message: 'user is already loggedin'
+            })
+        }
 
         const compareHashPassword = await verifyHashPassword(user?.password, password);
         if (compareHashPassword == false) {
             return response.status(404).json({
-                message: 'password not hashed'
+                message: 'wrong password'
             })
         }
 
@@ -139,11 +139,11 @@ export async function logoutUser(request: Request, response: Response) {
 export async function getUser(request: Request, response: Response) {
     try {
         const user = await userModel.findById(request.user?.id, {
-            password: 0, email: 0
+            password: 0
         });
 
         if (user == null || !user) {
-            return response.status(400).json({
+            return response.status(401).json({
                 message: 'user is did not found !'
             })
         }

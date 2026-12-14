@@ -1,9 +1,9 @@
 import Footer from "@/components/pageComponets/Footer";
 import Navbar from "@/components/pageComponets/Navbar";
 import { Badge, Card } from "@/components/pageComponets/Ui.component";
+import { useSession } from "@/hooks/useSession.hook";
 import { useAuthStore } from "@/store/Auth.store";
 import { Link } from "react-router";
-
 
 const features = [
     ["Smart job search", "Filter by keyword, location, job type and salary to find the right role fast.", 'ri-search-fill'],
@@ -113,7 +113,11 @@ function MemberHero({ name, role }: { name: string; role: "EMPLOYER" | "CANDIDAT
 }
 
 export default function LandingPage() {
-    const user = useAuthStore(state => state.user)
+    const { isPending, user } = useSession();
+
+    if (isPending) { return <p className="text-zinc-400">Checking session...</p> }
+    // const user = useAuthStore(state => state.user)
+
     return (
         <div className="min-h-screen">
             {user ? <Navbar /> : <PublicHeader />}

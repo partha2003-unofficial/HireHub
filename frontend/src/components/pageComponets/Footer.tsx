@@ -1,5 +1,4 @@
-import { Phone, Mail, LogIn, Eye } from "lucide-react";
-import { Link } from "react-router";
+import { Phone, Mail } from "lucide-react";
 
 const pageLinks = [
     ["Features", "/#features"],
@@ -46,11 +45,6 @@ export default function Footer() {
                     <ul className="space-y-3">
                         <li className="flex items-center gap-3"><Phone size={18} className="text-amber-400" />+91 8348586878</li>
                         <li className="flex items-center gap-3"><Mail size={18} className="text-amber-400" />partha.dev@gmail.com</li>
-                        <li>
-                            <Link to="/login" className="flex items-center gap-3 transition hover:text-amber-300">
-                                <LogIn size={18} className="text-amber-400" /> login
-                            </Link>
-                        </li>
                     </ul>
                 </div>
             </div>
@@ -65,7 +59,6 @@ export default function Footer() {
             <div className="relative">
                 <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-6 py-6 text-sm text-amber-100/70 md:flex-row md:justify-between">
                     <p>© 2026 JobBoard, All rights reserved</p>
-                    
                     <a href="#" className="hover:text-amber-300">jobboard.com</a>
                 </div>
             </div>
