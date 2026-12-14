@@ -1,5 +1,6 @@
 import { Outlet } from "react-router";
-import Navbar from "./Navbar.tsx";
+import Navbar from "./pageComponets/Navbar.tsx";
+import Footer from "./pageComponets/Footer.tsx";
 
 
 export default function Layout() {
@@ -9,6 +10,7 @@ export default function Layout() {
             <main className="mx-auto max-w-6xl px-4 py-8">
                 <Outlet />
             </main>
+            <Footer/>
         </>
     );
 }

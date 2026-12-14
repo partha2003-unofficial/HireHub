@@ -1,5 +1,6 @@
-import Navbar from "@/components/Navbar";
-import { Badge, Card } from "@/components/Ui.component";
+import Footer from "@/components/pageComponets/Footer";
+import Navbar from "@/components/pageComponets/Navbar";
+import { Badge, Card } from "@/components/pageComponets/Ui.component";
 import { useAuthStore } from "@/store/Auth.store";
 import { Link } from "react-router";
 
@@ -74,8 +75,8 @@ function GuestHero() {
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-zinc-400">One platform for employers to post jobs and manage applicants, and for candidates to search, apply and track every application.</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link to="/register" className="w-full rounded-lg bg-emerald-600 px-6 py-3 font-medium text-white hover:bg-emerald-500 sm:w-auto">I'm looking for a job</Link>
-                <Link to="/register" className="w-full rounded-lg border border-zinc-700 px-6 py-3 font-medium hover:bg-zinc-800 sm:w-auto">I'm hiring</Link>
+                <Link to="/login" className="w-full rounded-lg bg-emerald-600 px-6 py-3 font-medium text-white hover:bg-emerald-500 sm:w-auto">I'm looking for a job</Link>
+                <Link to="/login" className="w-full rounded-lg border border-zinc-700 px-6 py-3 font-medium hover:bg-zinc-800 sm:w-auto">I'm hiring</Link>
             </div>
             <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
                 {[["2,400+", "Open jobs"], ["800+", "Companies"], ["15k+", "Candidates"], ["3,100+", "Hires"]].map(([n, l]) => (
@@ -178,7 +179,7 @@ export default function LandingPage() {
                 </section>
             )}
 
-            <footer className="border-t border-zinc-800 py-8 text-center text-sm text-zinc-500">© 2026 JobBoard. All rights reserved.</footer>
+            <Footer />
         </div>
     );
 }

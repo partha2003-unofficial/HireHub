@@ -1,4 +1,4 @@
-import { Button, Card, Input } from "@/components/Ui.component";
+import { Button, Card, Input } from "@/components/pageComponets/Ui.component";
 import { useSignin } from "@/hooks/useAuth.hook";
 import { Link } from "react-router";
 

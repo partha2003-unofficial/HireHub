@@ -10,12 +10,11 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
       </Routes>
-      <ToastContainer position="top-center" autoClose={4000} theme="dark" />
+      <ToastContainer position="bottom-right" autoClose={2000} theme="dark" />
     </>
   )
 }

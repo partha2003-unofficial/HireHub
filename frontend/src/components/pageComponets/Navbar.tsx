@@ -15,7 +15,7 @@ export default function Navbar() {
     return (
         <header className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur">
             <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-                <span className="text-lg font-bold text-emerald-500">JobBoard</span>
+                <span className="text-lg font-bold text-emerald-500">HireHub</span>
                 <nav className="flex gap-1">
                     {
                         user &&
