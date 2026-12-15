@@ -2,7 +2,6 @@ import { api } from "@/lib/api.lib";
 import { useAuthStore, type User } from "@/store/Auth.store";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { toast } from "react-toastify";
 
 type AuthResponse = {
     message?: string,
@@ -29,7 +28,7 @@ export function useSession() {
             if (data?.user) {
                 setUser(data?.user)
             }
-            return data?.user;
+            return data?.user ?? null;
         },
         staleTime: Infinity,
         retry: false

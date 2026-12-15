@@ -1,6 +1,6 @@
 import { api } from "@/lib/api.lib";
 import { useAuthStore, type User } from "@/store/Auth.store";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 
@@ -18,6 +18,7 @@ async function submitAuthfrom(url: string, from: object): Promise<AuthResponse> 
 export function useSignin() {
     const usenavigate = useNavigate();
     const uselocation = useLocation();
+    const queryClient = useQueryClient();
     const destination = uselocation.state?.from ?? '/';
 
     const setUser = useAuthStore(state => state.setUser);
@@ -26,6 +27,7 @@ export function useSignin() {
         mutationFn: (data: FormData) => submitAuthfrom('/user/signin', Object.fromEntries(data)),
         onSuccess: ({ message, user }) => {
             setUser(user!);
+            queryClient.setQueryData(['session'], user);
             toast.success(message);
             usenavigate(destination, { replace: true })
         },
@@ -37,6 +39,7 @@ export function useSignin() {
 export function useSignup() {
     const setUser = useAuthStore(state => state.setUser)
     const usenavigate = useNavigate();
+    const queryClient = useQueryClient();
     const uselocation = useLocation();
     const destination = uselocation.state?.from ?? '/';
 
@@ -44,6 +47,7 @@ export function useSignup() {
         mutationFn: (fromData: object) => submitAuthfrom('/user/signup', fromData),
         onSuccess: ({ user, message }) => {
             setUser(user!)
+            queryClient.setQueryData(['session'], user);
             toast.success(message)
             usenavigate(destination, { replace: true })
         },
@@ -54,7 +58,8 @@ export function useSignup() {
 //logout
 export function useLogout() {
     const { setUser } = useAuthStore()
-    const useNavigation = useNavigate()
+    const useNavigation = useNavigate();
+    const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: async () => {
@@ -63,8 +68,9 @@ export function useLogout() {
         },
         onSuccess: ({ message }) => {
             setUser(null);
-            toast.success(message);
+            queryClient.setQueryData(['session'], null);
             useNavigation("/", { replace: true })
+            toast.success(message);
         },
         onError: (error) => toast.error(error.message)
     })

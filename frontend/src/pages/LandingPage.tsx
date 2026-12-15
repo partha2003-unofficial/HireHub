@@ -116,7 +116,6 @@ export default function LandingPage() {
     const { isPending, user } = useSession();
 
     if (isPending) { return <p className="text-zinc-400">Checking session...</p> }
-    // const user = useAuthStore(state => state.user)
 
     return (
         <div className="min-h-screen">
