@@ -1,8 +1,8 @@
 import Footer from "@/components/pageComponets/Footer";
 import Navbar from "@/components/pageComponets/Navbar";
+import { PageLoaderAnimation } from "@/components/pageComponets/PageLoaderAnimation";
 import { Badge, Card } from "@/components/pageComponets/Ui.component";
 import { useSession } from "@/hooks/useSession.hook";
-import { useAuthStore } from "@/store/Auth.store";
 import { Link } from "react-router";
 
 const features = [
@@ -115,7 +115,7 @@ function MemberHero({ name, role }: { name: string; role: "EMPLOYER" | "CANDIDAT
 export default function LandingPage() {
     const { isPending, user } = useSession();
 
-    if (isPending) { return <p className="text-zinc-400">Checking session...</p> }
+    if (isPending) { return <PageLoaderAnimation /> }
 
     return (
         <div className="min-h-screen">

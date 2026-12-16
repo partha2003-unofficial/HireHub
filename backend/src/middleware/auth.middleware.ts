@@ -16,13 +16,17 @@ export async function authenticaitonUser(request: Request, response: Response, n
         const findUser = await userModel.findById(vaidateToken.id);
 
         if (findUser === null ||
-            findUser.isActive === false ||
             !["EMPLOYER", "CANDIDATE"].includes(findUser?.role)) {
 
             return response.status(400).json({
                 message: 'user is not validate'
             })
+        }
 
+        if (findUser.isActive === false) {
+            return response.status(401).json({
+                message: 'user is already loggedout'
+            })
         }
 
         request.user = vaidateToken;

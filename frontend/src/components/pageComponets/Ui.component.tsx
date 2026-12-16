@@ -32,16 +32,20 @@ export const Button = ({ children, variant = "primary", className = "", type, di
     return <button
         type={type}
         className={`rounded-lg px-4 py-2 text-sm font-medium transition ${v} ${className}`}
-        disabled = {disabled}
-        >
+        disabled={disabled}
+    >
         {children}
     </button>;
 };
 const colors: Record<string, string> = {
-    Applied: "bg-blue-500/15 text-blue-400", Reviewed: "bg-amber-500/15 text-amber-400",
-    Shortlisted: "bg-purple-500/15 text-purple-400", Hired: "bg-emerald-500/15 text-emerald-400",
-    Rejected: "bg-red-500/15 text-red-400", Withdrawn: "bg-zinc-500/15 text-zinc-400",
-    Open: "bg-emerald-500/15 text-emerald-400", Closed: "bg-zinc-500/15 text-zinc-400",
+    Applied: "bg-blue-500/15 text-blue-400",
+    Reviewed: "bg-amber-500/15 text-amber-400",
+    Shortlisted: "bg-purple-500/15 text-purple-400",
+    Hired: "bg-emerald-500/15 text-emerald-400",
+    Rejected: "bg-red-500/15 text-red-400",
+    Withdrawn: "bg-zinc-500/15 text-zinc-400",
+    Open: "bg-emerald-500/15 text-emerald-400",
+    Closed: "bg-zinc-500/15 text-zinc-400",
 };
 export const Badge = ({ text }: { text: string }) => (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[text] ?? colors.Closed}`}>
@@ -57,4 +61,14 @@ export const JobCard = ({ title = "Frontend Developer", company = "Acme Inc", me
         </div>
         {action}
     </Card>
+);
+export const StatCard = ({ label, value, trend, up = true }: { label: string; value: string | number; trend?: string; up?: boolean }) => (
+    <Card>
+        <p className="text-sm text-zinc-400">{label}</p>
+        <p className="mt-1 text-3xl font-semibold text-white">{value}</p>
+        {trend && <p className={`mt-1 text-xs ${up ? "text-emerald-400" : "text-red-400"}`}>{up ? "▲" : "▼"} {trend}</p>}
+    </Card>
+);
+export const Progress = ({ value, color = "bg-emerald-500" }: { value: number; color?: string }) => (
+    <div className="h-2 w-full rounded-full bg-zinc-800"><div className={`h-2 rounded-full ${color}`} style={{ width: `${value}%` }} /></div>
 );

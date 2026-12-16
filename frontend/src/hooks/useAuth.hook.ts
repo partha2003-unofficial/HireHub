@@ -72,6 +72,13 @@ export function useLogout() {
             useNavigation("/", { replace: true })
             toast.success(message);
         },
-        onError: (error) => toast.error(error.message)
+        onError: (error) => {
+            if (error.message === "user is already loggedout") {
+                setUser(null)
+                queryClient.setQueryData(['session'], null);
+                useNavigation('/', { replace: true })
+            }
+            toast.error(error.message);
+        }
     })
 }
