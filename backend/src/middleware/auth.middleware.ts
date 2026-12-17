@@ -7,7 +7,7 @@ export async function authenticaitonUser(request: Request, response: Response, n
         const token = request.headers?.cookie?.split('=')[1] || null
         if (!token) {
             return response.status(404).json({
-                message: "token is not founded !",
+                message: "user did not loggedin !",
                 token: token
             })
         }
@@ -24,7 +24,7 @@ export async function authenticaitonUser(request: Request, response: Response, n
         }
 
         if (findUser.isActive === false) {
-            return response.status(401).json({
+            return response.status(409).json({
                 message: 'user is already loggedout'
             })
         }

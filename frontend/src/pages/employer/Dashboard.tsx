@@ -1,5 +1,8 @@
+import { PageLoaderAnimation } from "@/components/pageComponets/PageLoaderAnimation";
 import { Badge, Button, Card, PageTitle, Progress, StatCard } from "@/components/pageComponets/Ui.component";
+import { useGetJobs, useGetJobsStatus } from "@/hooks/Employer_dashboard/useJob.hook";
 import { Link } from "react-router";
+import { toast } from "react-toastify";
 
 const weekly = [32, 45, 28, 60, 52, 38, 70];
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -11,16 +14,42 @@ const recent = [["Aman Roy", "Frontend Developer", "Applied"], ["Riya Das", "Bac
 const jobs = [["Frontend Developer", 42, "Open"], ["Backend Engineer", 31, "Open"], ["UI Designer", 18, "Closed"]];
 
 export default function Dashboard() {
+
+    const { error, data, isPending } = useGetJobsStatus();
+    const { jobData, jobDataIsPending } = useGetJobs();
+
+    if (error) toast.error(error.message);
+    if (isPending || jobDataIsPending) { return <PageLoaderAnimation /> }
+
     return (
         <>
-            <PageTitle title="Employer Dashboard" sub="Acme Inc · overview of your hiring"
-                action={<Link to="/employer/jobs"><Button>+ Post job</Button></Link>} />
+            <PageTitle
+                title="Employer Dashboard" sub="Acme Inc · overview of your hiring"
+                action={<Link to="/employer/jobs"><Button>+ Post job</Button></Link>}
+            />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <StatCard label="Open jobs" value={6} trend="2 this month" />
-                <StatCard label="Applications" value={128} trend="12% vs last week" />
-                <StatCard label="Shortlisted" value={14} trend="3 new" />
-                <StatCard label="Hired" value={3} trend="1 fewer" up={false} />
+                <StatCard
+                    label="Open jobs"
+                    value={jobData?.jobs.length ?? 0}
+                    trend="2 this month"
+                />
+                <StatCard
+                    label="Applications"
+                    value={data?.total ?? 0}
+                    trend="12% vs last week"
+                />
+                <StatCard
+                    label="Shortlisted"
+                    value={data?.bystatus.SHORTLISTED ?? 0}
+                    trend="3 new"
+                />
+                <StatCard
+                    label="Hired"
+                    value={data?.bystatus.HIRED ?? 0}
+                    trend="1 fewer"
+                    up={false}
+                />
             </div>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-3">

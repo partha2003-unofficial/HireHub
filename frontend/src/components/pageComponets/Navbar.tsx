@@ -1,4 +1,4 @@
-import { useLogout } from "@/hooks/useAuth.hook";
+import { useLogout } from "@/hooks/user/useAuth.hook";
 import { useAuthStore } from "@/store/Auth.store";
 import { NavLink } from "react-router";
 

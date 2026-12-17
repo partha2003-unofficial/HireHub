@@ -3,12 +3,12 @@ import { useAuthStore, type User } from "@/store/Auth.store";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 
-type AuthResponse = {
+type AuthResponseType = {
     message?: string,
     user?: User
 }
 
-async function fatchCurrentUser(): Promise<AuthResponse | null> {
+async function fatchCurrentUser(): Promise<AuthResponseType | null> {
     try {
         const { data } = await api.get('/user/me');
         return data
@@ -31,7 +31,8 @@ export function useSession() {
             return data?.user ?? null;
         },
         staleTime: Infinity,
-        retry: false
+        retry: false,
+        refetchOnWindowFocus: false
     })
 
     return { error, isPending, refetch, user: user ?? null }

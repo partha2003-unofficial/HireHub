@@ -1,7 +1,7 @@
 import { Outlet } from "react-router";
 import Navbar from "./pageComponets/Navbar.tsx";
 import Footer from "./pageComponets/Footer.tsx";
-import { useSession } from "@/hooks/useSession.hook.ts";
+import { useSession } from "@/hooks/session/useSession.hook.ts";
 import { PageLoaderAnimation } from "./pageComponets/PageLoaderAnimation.tsx";
 
 

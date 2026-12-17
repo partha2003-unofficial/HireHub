@@ -2,7 +2,7 @@ import Footer from "@/components/pageComponets/Footer";
 import Navbar from "@/components/pageComponets/Navbar";
 import { PageLoaderAnimation } from "@/components/pageComponets/PageLoaderAnimation";
 import { Badge, Card } from "@/components/pageComponets/Ui.component";
-import { useSession } from "@/hooks/useSession.hook";
+import { useSession } from "@/hooks/session/useSession.hook";
 import { Link } from "react-router";
 
 const features = [

@@ -19,7 +19,7 @@ export async function registerUser(request: Request, response: Response): Promis
         const isExstingUserPresent = await userModel.findOne({ email: email })
         if (isExstingUserPresent !== null) {
             return response.status(409).json({
-                message: 'you are already present 😒'
+                message: 'you are already present 😍'
             })
         }
         const hashedPassword = hashPassword(password);
@@ -36,6 +36,13 @@ export async function registerUser(request: Request, response: Response): Promis
                 message: 'user is not created !'
             })
         }
+
+        user.isActive = user.isVarified = true //chained assignment
+        await user.save();
+
+        const token = createToken(user)
+        response.cookie("user_Authentication_token", token);
+
         return response.status(200).json({
             message: 'wellcome to HireHub🙋‍♂️',
             user: user
@@ -49,7 +56,7 @@ export async function userLogin(request: Request, response: Response): Promise<R
     try {
         const { data, error, success } = loginValidation.safeParse(request.body)
         if (error || !success) {
-            return response.status(400).json({
+            return response.status(401).json({
                 message: 'please enter the email and password properly'
             })
         }
@@ -58,20 +65,20 @@ export async function userLogin(request: Request, response: Response): Promise<R
 
         const user = await userModel.findOne({ email }).select('+password')
         if (!user) {
-            return response.status(404).json({
+            return response.status(401).json({
                 message: 'this user is not present in our application!'
             })
         }
 
         if (user.isActive === true) {
-            return response.status(400).json({
+            return response.status(401).json({
                 message: 'user is already loggedin'
             })
         }
 
         const compareHashPassword = await verifyHashPassword(user?.password, password);
         if (compareHashPassword == false) {
-            return response.status(404).json({
+            return response.status(401).json({
                 message: 'wrong password'
             })
         }
@@ -115,7 +122,7 @@ export async function logoutUser(request: Request, response: Response) {
 
         const user = await userModel.findById(request.user?.id);
         if (user === null) {
-            return response.status(400).json({
+            return response.status(401).json({
                 message: "user is not founded"
             })
         }
@@ -143,7 +150,7 @@ export async function getUser(request: Request, response: Response) {
         });
 
         if (user == null || !user) {
-            return response.status(401).json({
+            return response.status(404).json({
                 message: 'user is did not found !'
             })
         }

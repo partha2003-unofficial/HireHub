@@ -170,15 +170,11 @@ export async function getCreatedJobByEmployer(request: Request, response: Respon
         /*execution */
         const jobs = await jobModel.find({ employer: request.user?.id || null })
 
-        if (jobs.length === 0) {
-            return response.status(400).json({ message: 'there are no jobs' })
-        }
-
         return response.status(200).json({
             message: 'jobs are founded',
             jobs: jobs
         })
     } catch (error) {
-        return response.status(500).json({ message: 'internal server error aosdfsnof' })
+        return response.status(500).json({ message: 'internal server error' })
     }
 }
