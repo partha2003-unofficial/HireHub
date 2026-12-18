@@ -177,3 +177,64 @@ export async function getEmployerApplicationStats(request: Request, response: Re
         return response.status(500).json({ message: 'internal server error' })
     }
 }
+
+export async function getWeeklyApplications(request: Request, response: Response): Promise<Response> {
+    try {
+        const timezone = 'Asia/Kolkata';
+        const jobIds = await jobModel.find({ employer: request.user?.id! }).distinct('_id')
+
+        const startTime = new Date();
+        startTime.setDate(startTime.getDate() - 6);
+        startTime.setHours(0, 0, 0, 0);
+
+        const rawData = await applicationModel.aggregate([
+            { $match: { job: { $in: jobIds }, createdAt: { $gte: startTime } } },
+            {
+                $group: {
+                    _id: {
+                        $dateToString: {
+                            format: "%Y-%m-%d",
+                            date: "$createdAt", //The $ before createdAt tells MongoDB to read the value from the document's createdAt field.
+                            timezone: timezone
+                        }
+                    },
+                    count: { $sum: 1 }
+                }
+            }
+        ])
+
+        //create the value in key value pair using the Map() (like this: ["2026-12-12", 3], )
+
+        /* 
+          ** const count = new Map(rawData.map((r) => [r._id, r.count]));
+          -> this is one more approch (using map) , but when you use the map then you use count.get(key) to get the value
+        */
+        const count: Record<string, number> = {};
+        for (const item of rawData) {
+            count[item._id] = item.count
+        }
+        const weekly = Array.from({ length: 7 }, (_, i) => {
+            /*
+            create a array thats length is 7 and 
+             _ : represents the current element, which we don't need.
+             i : represents the index.
+             ** so the callback runs 7 times
+            */
+            const date = new Date(startTime);
+            date.setDate(startTime.getDate() + i)
+
+            const key = date.toLocaleDateString('en-CA', { timeZone: timezone })
+            return {
+                day: date.toLocaleDateString('en-US', { weekday: 'short', timeZone: timezone }),
+                count: count[key] ?? 0
+            }
+        })
+
+        return response.status(200).json({ weekly });
+
+    } catch (error) {
+        return response.status(500).json({
+            message: "internal server error from weeklyapplication"
+        })
+    }
+}

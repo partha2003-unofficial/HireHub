@@ -1,11 +1,11 @@
 import { PageLoaderAnimation } from "@/components/pageComponets/PageLoaderAnimation";
 import { Badge, Button, Card, PageTitle, Progress, StatCard } from "@/components/pageComponets/Ui.component";
+import { useWeeklyApplication } from "@/hooks/Employer_dashboard/useApplication.hook";
 import { useGetJobs, useGetJobsStatus } from "@/hooks/Employer_dashboard/useJob.hook";
+import { useEffect } from "react";
 import { Link } from "react-router";
 import { toast } from "react-toastify";
 
-const weekly = [32, 45, 28, 60, 52, 38, 70];
-const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const funnel: [string, number, string][] = [
     ["Applied", 100, "bg-blue-500"], ["Reviewed", 68, "bg-amber-500"],
     ["Shortlisted", 32, "bg-purple-500"], ["Hired", 9, "bg-emerald-500"],
@@ -16,10 +16,21 @@ const jobs = [["Frontend Developer", 42, "Open"], ["Backend Engineer", 31, "Open
 export default function Dashboard() {
 
     const { error, data, isPending } = useGetJobsStatus();
-    const { jobData, jobDataIsPending } = useGetJobs();
+    const { jobData, jobDataIsPending, jobError } = useGetJobs();
+    const { weeklyData, weeklyDataPending, weeklyDataError } = useWeeklyApplication();
 
-    if (error) toast.error(error.message);
-    if (isPending || jobDataIsPending) { return <PageLoaderAnimation /> }
+    //fetching weekly application 
+    const weeklydata = weeklyData?.weekly ?? [];
+    const maxWeeklyData = Math.max(...weeklydata.map((w) => w.count), 1) //for hight pixal calculataion
+
+    const errorMessage = error?.message || jobError?.message || weeklyDataError?.message;
+    const ispending = isPending || jobDataIsPending || weeklyDataPending;
+
+    useEffect(() => {
+        if (errorMessage) toast.error(errorMessage);
+    }, [errorMessage]);
+
+    if (ispending) return <PageLoaderAnimation />
 
     return (
         <>
@@ -32,23 +43,18 @@ export default function Dashboard() {
                 <StatCard
                     label="Open jobs"
                     value={jobData?.jobs.length ?? 0}
-                    trend="2 this month"
                 />
                 <StatCard
                     label="Applications"
                     value={data?.total ?? 0}
-                    trend="12% vs last week"
                 />
                 <StatCard
                     label="Shortlisted"
                     value={data?.bystatus.SHORTLISTED ?? 0}
-                    trend="3 new"
                 />
                 <StatCard
                     label="Hired"
                     value={data?.bystatus.HIRED ?? 0}
-                    trend="1 fewer"
-                    up={false}
                 />
             </div>
 
@@ -56,10 +62,14 @@ export default function Dashboard() {
                 <Card className="lg:col-span-2">
                     <h3 className="mb-4 font-medium text-white">Applications this week</h3>
                     <div className="flex h-44 items-end gap-3">
-                        {weekly.map((v, i) => (
-                            <div key={i} className="flex flex-1 flex-col items-center gap-2">
-                                <div className="w-full rounded-t-md bg-emerald-500/80 hover:bg-emerald-400" style={{ height: `${v * 2}px` }} />
-                                <span className="text-xs text-zinc-500">{days[i]}</span>
+                        {weeklydata.map((w) => (
+                            <div key={w.day} className="flex flex-1 flex-col items-center gap-2">
+                                <span className="text-xs text-zinc-400">{w.count}</span>
+                                <div
+                                    className="w-full rounded-t-md bg-emerald-500/80 hover:bg-emerald-400"
+                                    style={{ height: `${(w.count / maxWeeklyData) * 100}px` }}
+                                />
+                                <span className="text-xs text-zinc-500">{w.day}</span>
                             </div>
                         ))}
                     </div>
