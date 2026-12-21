@@ -1,7 +1,7 @@
 import { PageLoaderAnimation } from "@/components/pageComponets/PageLoaderAnimation";
 import { Badge, Button, Card, PageTitle, Progress, StatCard } from "@/components/pageComponets/Ui.component";
-import { useWeeklyApplication } from "@/hooks/Employer_dashboard/useApplication.hook";
-import { useGetJobs, useGetJobsStatus } from "@/hooks/Employer_dashboard/useJob.hook";
+import { useGetJobsStatus, useRecentApplications, useWeeklyApplication } from "@/hooks/Employer_dashboard/useApplication.hook";
+import { useGetJobs } from "@/hooks/Employer_dashboard/useJob.hook";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { toast } from "react-toastify";
@@ -10,7 +10,6 @@ const funnel: [string, number, string][] = [
     ["Applied", 100, "bg-blue-500"], ["Reviewed", 68, "bg-amber-500"],
     ["Shortlisted", 32, "bg-purple-500"], ["Hired", 9, "bg-emerald-500"],
 ];
-const recent = [["Aman Roy", "Frontend Developer", "Applied"], ["Riya Das", "Backend Engineer", "Reviewed"], ["Sana Khan", "UI Designer", "Shortlisted"], ["Dev Mehta", "Frontend Developer", "Hired"]];
 const jobs = [["Frontend Developer", 42, "Open"], ["Backend Engineer", 31, "Open"], ["UI Designer", 18, "Closed"]];
 
 export default function Dashboard() {
@@ -18,13 +17,23 @@ export default function Dashboard() {
     const { error, data, isPending } = useGetJobsStatus();
     const { jobData, jobDataIsPending, jobError } = useGetJobs();
     const { weeklyData, weeklyDataPending, weeklyDataError } = useWeeklyApplication();
+    const { recentApplicationData, recentApplicationDataError, recentApplicationDataPending } = useRecentApplications();
 
     //fetching weekly application 
     const weeklydata = weeklyData?.weekly ?? [];
     const maxWeeklyData = Math.max(...weeklydata.map((w) => w.count), 1) //for hight pixal calculataion
 
-    const errorMessage = error?.message || jobError?.message || weeklyDataError?.message;
-    const ispending = isPending || jobDataIsPending || weeklyDataPending;
+    const errorMessage =
+        error?.message ||
+        jobError?.message ||
+        weeklyDataError?.message ||
+        recentApplicationDataError?.message;
+
+    const ispending =
+        isPending ||
+        jobDataIsPending ||
+        weeklyDataPending ||
+        recentApplicationDataPending;
 
     useEffect(() => {
         if (errorMessage) toast.error(errorMessage);
@@ -104,11 +113,16 @@ export default function Dashboard() {
                             <th className="pb-2">Status</th></tr>
                         </thead>
                         <tbody>
-                            {recent.map(([n, j, s]) => (
-                                <tr key={n} className="border-t border-zinc-800">
-                                    <td className="py-3 text-white">{n}</td>
-                                    <td className="py-3 text-zinc-400">{j}</td>
-                                    <td className="py-3"><Badge text={s!} /></td>
+                            {recentApplicationData?.recent.length === 0 && (
+                                <tr>
+                                    <td colSpan={3} className="py-6 text-center text-zinc-500">No applications yet</td>
+                                </tr>
+                            )}
+                            {recentApplicationData?.recent.map((a) => (
+                                <tr key={a.id} className="border-t border-zinc-800">
+                                    <td className="py-3 text-white">{a.candidate}</td>
+                                    <td className="py-3 text-zinc-400">{a.job}</td>
+                                    <td className="py-3"><Badge text={a.status.replace(/_/g, ' ')} /></td>
                                 </tr>
                             ))}
                         </tbody>

@@ -238,3 +238,30 @@ export async function getWeeklyApplications(request: Request, response: Response
         })
     }
 }
+
+export async function getResentApplicants(request: Request, response: Response): Promise<Response> {
+    try {
+        const getcreatedJobIDs = await jobModel.find({ employer: request.user?.id! }).distinct('_id');
+
+        const getApplications = await applicationModel
+            .find({ job: { $in: getcreatedJobIDs }, status: { $ne: "WITHDRAWN" } })
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .populate("candidate")
+            .populate("job", "title")
+
+        const recent = getApplications.map((a) => ({
+            id: a._id,
+            candidate: a.candidate?.fullName ?
+                `${a.candidate?.fullName?.firstName} ${a.candidate?.fullName?.lastName}` :
+                'unknown',
+            job: a.job?.title ?? 'Deleted job',
+            status: a.status ?? 'Deleted job'
+        }))
+
+        return response.status(200).json({ recent })
+
+    } catch (error) {
+        return response.status(500).json({ message: "internal server error" })
+    }
+}
