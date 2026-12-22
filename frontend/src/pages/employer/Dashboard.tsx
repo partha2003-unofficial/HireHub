@@ -1,39 +1,53 @@
 import { PageLoaderAnimation } from "@/components/pageComponets/PageLoaderAnimation";
 import { Badge, Button, Card, PageTitle, Progress, StatCard } from "@/components/pageComponets/Ui.component";
-import { useGetJobsStatus, useRecentApplications, useWeeklyApplication } from "@/hooks/Employer_dashboard/useApplication.hook";
+import { useDashboardLists, useGetJobsStatus, useWeeklyApplication } from "@/hooks/Employer_dashboard/useApplication.hook";
 import { useGetJobs } from "@/hooks/Employer_dashboard/useJob.hook";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { toast } from "react-toastify";
-
-const funnel: [string, number, string][] = [
-    ["Applied", 100, "bg-blue-500"], ["Reviewed", 68, "bg-amber-500"],
-    ["Shortlisted", 32, "bg-purple-500"], ["Hired", 9, "bg-emerald-500"],
-];
-const jobs = [["Frontend Developer", 42, "Open"], ["Backend Engineer", 31, "Open"], ["UI Designer", 18, "Closed"]];
 
 export default function Dashboard() {
 
     const { error, data, isPending } = useGetJobsStatus();
     const { jobData, jobDataIsPending, jobError } = useGetJobs();
     const { weeklyData, weeklyDataPending, weeklyDataError } = useWeeklyApplication();
-    const { recentApplicationData, recentApplicationDataError, recentApplicationDataPending } = useRecentApplications();
+    const { DashboardListsData, DashboardListsDataError, DashboardListsDataPending } = useDashboardLists();
+
+    //hiring funnel
+    const by = data?.bystatus ?? {};
+    const total = data?.total ?? 0;
+
+    const reviewed = (by.UNDER_REVIEW ?? 0) + (by.SHORTLISTED ?? 0) + (by.INTERVIEW ?? 0) + (by.HIRED ?? 0);
+    const shortlisted = (by.SHORTLISTED ?? 0) + (by.INTERVIEW ?? 0) + (by.HIRED ?? 0);
+    const hired = by.HIRED ?? 0;
+
+    const percentageOfAllApplications = (n: number) => (
+        total === 0 ? 0 : Math.round((n / total) * 100)
+    )
+
+    const funnel: [string, number, string][] = [
+        ["Applied", total === 0 ? 0 : 100, "bg-blue-500"],
+        ["Reviewed", percentageOfAllApplications(reviewed), "bg-amber-500"],
+        ["Shortlisted", percentageOfAllApplications(shortlisted), "bg-purple-500"],
+        ["Hired", percentageOfAllApplications(hired), "bg-emerald-500"],
+    ];
 
     //fetching weekly application 
     const weeklydata = weeklyData?.weekly ?? [];
     const maxWeeklyData = Math.max(...weeklydata.map((w) => w.count), 1) //for hight pixal calculataion
 
+    //errors and pending 
     const errorMessage =
         error?.message ||
         jobError?.message ||
         weeklyDataError?.message ||
-        recentApplicationDataError?.message;
+        DashboardListsDataError?.message;
 
     const ispending =
         isPending ||
         jobDataIsPending ||
         weeklyDataPending ||
-        recentApplicationDataPending;
+        DashboardListsDataPending;
 
     useEffect(() => {
         if (errorMessage) toast.error(errorMessage);
@@ -87,15 +101,21 @@ export default function Dashboard() {
                 <Card>
                     <h3 className="mb-4 font-medium text-white">Hiring funnel</h3>
                     <div className="space-y-4">
-                        {funnel.map(([l, v, c]) => (
-                            <div key={l}>
-                                <div className="mb-1 flex justify-between text-sm">
-                                    <span>{l}</span>
-                                    <span className="text-zinc-400">{v}%</span>
-                                </div>
-                                <Progress value={v} color={c} />
+                        {total === 0 ? (
+                            <div className="py-6 text-center text-zinc-500">
+                                No applications yet
                             </div>
-                        ))}
+                        ) :
+                            funnel.map(([l, v, c]) => (
+                                <div key={l}>
+                                    <div className="mb-1 flex justify-between text-sm">
+                                        <span>{l}</span>
+                                        <span className="text-zinc-400">{v}%</span>
+                                    </div>
+                                    <Progress value={v} color={c} />
+                                </div>
+                            ))
+                        }
                     </div>
                 </Card>
             </div>
@@ -107,18 +127,22 @@ export default function Dashboard() {
                         <Link to="/employer/jobs" className="text-sm text-emerald-500">View all</Link>
                     </div>
                     <table className="w-full text-sm">
-                        <thead className="text-left text-xs text-zinc-500"><tr>
-                            <th className="pb-2">Candidate</th>
-                            <th className="pb-2">Job</th>
-                            <th className="pb-2">Status</th></tr>
+                        <thead className="text-left text-xs text-zinc-500">
+                            <tr>
+                                <th className="pb-2">Candidate</th>
+                                <th className="pb-2">Job</th>
+                                <th className="pb-2">Status</th>
+                            </tr>
                         </thead>
                         <tbody>
-                            {recentApplicationData?.recent.length === 0 && (
+                            {DashboardListsData?.recent.length === 0 && (
                                 <tr>
-                                    <td colSpan={3} className="py-6 text-center text-zinc-500">No applications yet</td>
+                                    <td colSpan={3} className="py-6 text-center text-zinc-500">
+                                        No applications yet
+                                    </td>
                                 </tr>
                             )}
-                            {recentApplicationData?.recent.map((a) => (
+                            {DashboardListsData?.recent.map((a) => (
                                 <tr key={a.id} className="border-t border-zinc-800">
                                     <td className="py-3 text-white">{a.candidate}</td>
                                     <td className="py-3 text-zinc-400">{a.job}</td>
@@ -132,13 +156,18 @@ export default function Dashboard() {
                 <Card>
                     <h3 className="mb-3 font-medium text-white">Your jobs</h3>
                     <div className="space-y-3">
-                        {jobs.map(([t, n, s]) => (
-                            <div key={t} className="flex items-center justify-between rounded-lg bg-zinc-950 p-3">
+                        {DashboardListsData?.jobs.length === 0 && (
+                            <div className="py-6 text-center text-zinc-500">
+                                No jobs yet
+                            </div>
+                        )}
+                        {DashboardListsData?.jobs.map(({ title, status, applicants }) => (
+                            <div key={title} className="flex items-center justify-between rounded-lg bg-zinc-950 p-3">
                                 <div>
-                                    <p className="text-sm text-white">{t}</p>
-                                    <p className="text-xs text-zinc-500">{n} applicants</p>
+                                    <p className="text-sm text-white">{title}</p>
+                                    <p className="text-xs text-zinc-500">{applicants} applicants</p>
                                 </div>
-                                <Badge text={String(s)} />
+                                <Badge text={String(status)} />
                             </div>
                         ))}
                     </div>

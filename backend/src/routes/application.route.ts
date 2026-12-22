@@ -5,7 +5,7 @@ import {
     getApplicationByApplicationId,
     getCandidatesApplication,
     getEmployerApplicationStats,
-    getResentApplicants,
+    getEmployerDashboardLists,
     getWeeklyApplications
 } from '../controller/application.controller.ts'
 import { employerAuthenticationMiddleware } from '../middleware/employer.middleware.ts'
@@ -17,7 +17,7 @@ applicationRoute.get('/candidates/applications', candidateAuthenticationMiddlewa
 // employer(dashboard)
 applicationRoute.get('/employer/stats', employerAuthenticationMiddleware, getEmployerApplicationStats)
 applicationRoute.get('/employer/getWeeklyApplications', employerAuthenticationMiddleware, getWeeklyApplications)
-applicationRoute.get('/employer/getResentApplicants', employerAuthenticationMiddleware, getResentApplicants)
+applicationRoute.get('/employer/dashboardlists', employerAuthenticationMiddleware, getEmployerDashboardLists)
 
 applicationRoute.get('/:applicationid', getApplicationByApplicationId)
 applicationRoute.patch('/:applicationid/withdraw', candidateAuthenticationMiddleware, applicationWithdraw)

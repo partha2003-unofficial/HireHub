@@ -239,12 +239,36 @@ export async function getWeeklyApplications(request: Request, response: Response
     }
 }
 
-export async function getResentApplicants(request: Request, response: Response): Promise<Response> {
+export async function getEmployerDashboardLists(request: Request, response: Response): Promise<Response> {
     try {
-        const getcreatedJobIDs = await jobModel.find({ employer: request.user?.id! }).distinct('_id');
+
+        // Your jobs: latest 5 with applicant counts
+        const letestJobs = await jobModel
+            .find({ employer: request.user?.id! })
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .select('title status')
+
+        const applicationCount = await applicationModel.aggregate([
+            { $match: { job: { $in: letestJobs?.map((e) => e._id) }, status: { $ne: 'WITHDRAWN' } } },
+            { $group: { _id: '$id', count: { $sum: 1 } } }
+        ])
+
+        const countMap: Record<string, number> = {};
+        for (const count of applicationCount) countMap[count._id.toString()] = count.count;
+
+        const jobs = letestJobs.map((j) => ({
+            id: j._id,
+            title: j.title,
+            status: j.status,
+            applications: countMap[j._id.toString()] ?? 0,
+        }))
+
+        // Recent applicants: latest 5 across all of this employer's jobs
+        const getCreatedJobIDs = await jobModel.find({ employer: request.user?.id! }).distinct('_id');
 
         const getApplications = await applicationModel
-            .find({ job: { $in: getcreatedJobIDs }, status: { $ne: "WITHDRAWN" } })
+            .find({ job: { $in: getCreatedJobIDs }, status: { $ne: "WITHDRAWN" } })
             .sort({ createdAt: -1 })
             .limit(5)
             .populate("candidate")
@@ -259,7 +283,7 @@ export async function getResentApplicants(request: Request, response: Response):
             status: a.status ?? 'Deleted job'
         }))
 
-        return response.status(200).json({ recent })
+        return response.status(200).json({ recent, jobs })
 
     } catch (error) {
         return response.status(500).json({ message: "internal server error" })

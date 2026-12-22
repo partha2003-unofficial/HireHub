@@ -2,26 +2,22 @@ import { api } from "@/lib/api.lib";
 import { useQuery } from "@tanstack/react-query";
 
 /* types */
-type WeeklyApplication = {
-    day: string;
-    count: number;
-}
-
-type WeeklyApplicationsResponse = {
-    weekly: WeeklyApplication[];
+type WeeklyApplicationResponse = {
+    weekly: {
+        day: string;
+        count: number;
+    }[];
 }
 
 type JobStatusResponseType = {
-    total: string,
+    total: number,
     bystatus: Record<string, number>
 }
 
-type recentApplicationsResponse = {
-    id: string;
-    candidate: string;
-    job: string;
-    status: string;
-}
+type DashboardListsResponse = {
+    recent: { id: string; candidate: string; job: string; status: string }[];
+    jobs: { id: string; title: string; status: string; applicants: number }[];
+};
 
 /* fetching function */
 async function fetchCurrentJobsStatus(): Promise<JobStatusResponseType> {
@@ -33,18 +29,18 @@ async function fetchCurrentJobsStatus(): Promise<JobStatusResponseType> {
     }
 }
 
-async function fatchWeeklyApplications(): Promise<WeeklyApplicationsResponse> {
+async function fatchWeeklyApplications(): Promise<WeeklyApplicationResponse> {
     try {
-        const { data } = await api.get<WeeklyApplicationsResponse>('/application/employer/getWeeklyApplications')
+        const { data } = await api.get<WeeklyApplicationResponse>('/application/employer/getWeeklyApplications')
         return data;
     } catch (error) {
         throw error
     }
 }
 
-async function fatchRecentApplications(): Promise<{ recent: recentApplicationsResponse[] }> {
+async function fatchDashboardList(): Promise<DashboardListsResponse> {
     try {
-        const { data } = await api.get<{ recent: recentApplicationsResponse[] }>('/application/employer/getResentApplicants')
+        const { data } = await api.get<DashboardListsResponse>('/application/employer/dashboardlists')
         return data;
     } catch (error) {
         throw error
@@ -79,18 +75,18 @@ export function useWeeklyApplication() {
     }
 }
 
-export function useRecentApplications() {
+export function useDashboardLists() {
     const { data, isPending, refetch, error } = useQuery({
         queryKey: ['recentApplication'],
-        queryFn: fatchRecentApplications,
+        queryFn: fatchDashboardList,
         retry: false,
         refetchOnWindowFocus: false
     })
 
     return {
-        recentApplicationData: data,
-        recentApplicationDataPending: isPending,
-        recentApplicationDataRefetch: refetch,
-        recentApplicationDataError: error
+        DashboardListsData: data,
+        DashboardListsDataPending: isPending,
+        DashboardListsDataRefetch: refetch,
+        DashboardListsDataError: error
     }
 }
